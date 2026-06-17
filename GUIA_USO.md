@@ -11,13 +11,12 @@ cd D:\Bridgenautica
 .\tools\detect_subnautica.ps1
 ```
 
-### Sua instalação atual (detectada)
+### Instalação
 
 | Item | Valor |
 |------|-------|
 | Pasta | `D:\SteamLibrary\steamapps\common\Subnautica` |
 | Tipo | **Mono/Legacy** (tem `Assembly-CSharp.dll`, **sem** `GameAssembly.dll`) |
-| Mod loader | BepInEx já instalado |
 
 **Bridgenautica só funciona na versão IL2CPP** do Subnautica. A sua cópia hoje é a branch Legacy (ideal para mods C#/BepInEx, não para esta ponte C++).
 
