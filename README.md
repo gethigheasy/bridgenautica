@@ -1,57 +1,57 @@
 # Bridgenautica
 
-SDK C++ open-source para mods de alto desempenho no **Subnautica** (IL2CPP), sem depender de C#/BepInEx.
+Open-source C++ SDK for high-performance **Subnautica** (IL2CPP) mods without relying on C#/BepInEx.
 
-## O que é
+## What it is
 
-Bridgenautica é uma DLL injetável que:
+Bridgenautica is an injectable DLL that:
 
-1. Localiza `GameAssembly.dll` na memória do jogo
-2. Anexa ao runtime IL2CPP
-3. Instala hooks via [MinHook](https://github.com/TsudaKageyu/minhook)
-4. Expõe uma API simples para modders, por exemplo `Subnautica::Player::GetOxygen()`
+1. Locates `GameAssembly.dll` in the game's memory
+2. Attaches to the IL2CPP runtime
+3. Installs hooks via [MinHook](https://github.com/TsudaKageyu/minhook)
+4. Exposes a simple API for modders, e.g. `Subnautica::Player::GetOxygen()`
 
-## Pré-requisitos
+## Prerequisites
 
 - Windows x64
 - Visual Studio 2022 (Desktop development with C++)
 - CMake 3.20+
-- Python 3 (para `tools/trim_functions.py`)
-- Subnautica (óbvio)
-- [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) (para scaffolding IL2CPP)
+- Python 3 (for `tools/trim_functions.py`)
+- A legal copy of Subnautica
+- [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) (for IL2CPP scaffolding)
 
-## Build rápido (modo stub, sem o jogo)
+## Quick build (stub mode, without the game)
 
-O repositório inclui `generated/stub/` para compilar e testar a estrutura sem instalar o Subnautica:
+The repository includes `generated/stub/` so you can compile and test the structure without Subnautica installed:
 
 ```powershell
 cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ```
 
-A DLL sai em `build/bin/Release/BridgenauticaCore.dll`.
+The DLL is output to `build/bin/Release/BridgenauticaCore.dll`.
 
-## Gerar headers reais do Subnautica
+## Generate real Subnautica headers
 
-Arquivos necessários na instalação do jogo:
+Required files from your game installation:
 
 ```
 Subnautica/GameAssembly.dll
 Subnautica/Subnautica_Data/il2cpp_data/Metadata/global-metadata.dat
 ```
 
-1. Baixe o Il2CppInspectorRedux e extraia em `tools/Il2CppInspectorRedux/`
-2. Execute:
+1. Download Il2CppInspectorRedux and extract it to `tools/Il2CppInspectorRedux/`
+2. Run:
 
 ```powershell
 .\tools\generate_scaffolding.ps1 `
-  -GameAssembly "C:\caminho\Subnautica\GameAssembly.dll" `
-  -Metadata "C:\caminho\Subnautica\Subnautica_Data\il2cpp_data\Metadata\global-metadata.dat" `
+  -GameAssembly "C:\path\Subnautica\GameAssembly.dll" `
+  -Metadata "C:\path\Subnautica\Subnautica_Data\il2cpp_data\Metadata\global-metadata.dat" `
   -UnityVersion "2017.4.40f1" `
   -BuildId "71288"
 ```
 
-3. Recompile apontando para a pasta gerada:
+3. Rebuild pointing at the generated folder:
 
 ```powershell
 cmake -B build -G "Visual Studio 17 2022" -A x64 `
@@ -59,16 +59,16 @@ cmake -B build -G "Visual Studio 17 2022" -A x64 `
 cmake --build build --config Release
 ```
 
-O script `trim_functions.py` reduz `il2cpp-functions.h` aos métodos usados pelo SDK (compile em minutos, não horas).
+The `trim_functions.py` script trims `il2cpp-functions.h` to the methods used by the SDK (compile in minutes, not hours).
 
-## Injetar no jogo
+## Inject into the game
 
-1. Abra o Subnautica e carregue um save
-2. Use Cheat Engine (ou outro injector): anexe ao processo → Memory View → Tools → Inject DLL
-3. Selecione `BridgenauticaCore.dll`
-4. Um console de debug deve aparecer com logs de oxigênio/vida a cada 2 segundos
+1. Launch Subnautica and load a save
+2. Use Cheat Engine (or another injector): attach to the process → Memory View → Tools → Inject DLL
+3. Select `BridgenauticaCore.dll`
+4. A debug console should appear with oxygen/health logs every 2 seconds
 
-## API para modders
+## API for modders
 
 ```cpp
 #include <bridgenautica/bridgenautica.hpp>
@@ -76,47 +76,51 @@ O script `trim_functions.py` reduz `il2cpp-functions.h` aos métodos usados pelo
 float o2 = Subnautica::Player::GetOxygen();
 float hp = Subnautica::Player::GetHealth();
 
-Subnautica::LiveMixin::SetDamageMultiplier(0.5f); // metade do dano
+Subnautica::LiveMixin::SetDamageMultiplier(0.5f); // half damage
 ```
 
-Hooks customizados:
+Custom hooks:
 
 ```cpp
 Bridgenautica::Hook::Install(target, detour, &original);
 ```
 
-## Estrutura do projeto
+## Project structure
 
 ```
-core/          DLL injetável (init, hooks, bootstrap)
-sdk/include/   API pública C++
-generated/     Saída Il2CppInspector (stub local + subnautica_<build>/)
-examples/      Mods de exemplo
-tools/         Scripts de geração e trim de headers
+core/          Injectable DLL (init, hooks, bootstrap)
+sdk/include/   Public C++ API
+generated/     Il2CppInspector output (local stub + subnautica_<build>/)
+examples/      Example mods
+tools/         Generation and header-trimming scripts
 ```
 
-## Versionamento por build
+## Per-build versioning
 
-Cada patch do Subnautica pode mudar offsets. Mantenha uma pasta por build:
+Each Subnautica patch can change offsets. Keep one folder per build:
 
 ```
 generated/subnautica_71288/
 generated/subnautica_72000/
 ```
 
-Passe o caminho correto em `-DBRIDGENAUTICA_GENERATED_DIR` ao configurar o CMake.
+Pass the correct path via `-DBRIDGENAUTICA_GENERATED_DIR` when configuring CMake.
 
-## Aviso legal
+## Legal notice
 
-- Headers gerados são derivados do binário do jogo.
-- **Não redistribua** `GameAssembly.dll`, `global-metadata.dat` nem dumps completos.
-- Modifique apenas cópias do jogo que você possui.
-- Este projeto é educacional/comunitário; não é afiliado à Unknown Worlds.
+- Generated headers are derived from the game binary.
+- **Do not redistribute** `GameAssembly.dll`, `global-metadata.dat`, or full dumps.
+- Only modify copies of the game you own.
+- This project is educational/community-driven; not affiliated with Unknown Worlds.
 
-## Referências
+## References
 
 - [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux)
-- [Tutorial: DLL injection IL2CPP](https://katyscode.wordpress.com/2020/11/27/il2cppinspector-tutorial-how-to-create-use-and-debug-il2cpp-dll-injection-projects/)
-- [Nautilus — guia de setup para modding Subnautica (C#)](https://subnauticamodding.github.io/Nautilus/guides/dev-setup.html)
-- [Harmony — documentação oficial](https://harmony.pardeike.net/articles/basics.html)
-- [BepInEx — documentação](https://docs.bepinex.dev/)
+- [Tutorial: IL2CPP DLL injection](https://katyscode.wordpress.com/2020/11/27/il2cppinspector-tutorial-how-to-create-use-and-debug-il2cpp-dll-injection-projects/)
+- [Nautilus — Subnautica modding setup guide (C#)](https://subnauticamodding.github.io/Nautilus/guides/dev-setup.html)
+- [Harmony — official documentation](https://harmony.pardeike.net/articles/basics.html)
+- [BepInEx — documentation](https://docs.bepinex.dev/)
+
+## Usage guide
+
+For a step-by-step walkthrough (detecting your install, switching to IL2CPP, building, injecting), see [USAGE_GUIDE.md](USAGE_GUIDE.md).
