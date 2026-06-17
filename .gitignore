@@ -1,0 +1,20 @@
+# Build
+build/
+out/
+cmake-build-*/
+*.user
+.vs/
+x64/
+Debug/
+Release/
+
+# Generated IL2CPP headers (derived from game binaries — do not commit)
+generated/subnautica_*/
+generated/**/il2cpp-functions.h.bak
+
+# Keep stub for CI/local dev without game install
+!generated/stub/
+
+# Tools cache
+tools/Il2CppInspectorRedux/
+tools/.cache/

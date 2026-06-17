@@ -1,0 +1,6 @@
+# Symbols kept by tools/trim_functions.py for the initial SDK
+Player__get_main
+Player__Update
+Oxygen__get_Oxygen
+LiveMixin__get_health
+LiveMixin__TakeDamage
